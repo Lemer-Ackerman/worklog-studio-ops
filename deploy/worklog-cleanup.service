@@ -1,0 +1,9 @@
+[Unit]
+Description=Worklog Studio Cache, Temp & Backup Cleanup
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/worklog-service/app
+EnvironmentFile=%h/worklog-service/worklog.env
+ExecStart=/usr/bin/python3 -m backend.cleanup
+NoNewPrivileges=true

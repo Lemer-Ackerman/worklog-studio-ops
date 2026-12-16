@@ -1,0 +1,9 @@
+	# Worklog Studio (work journal, daily reports, embedded reports — isolated from /bot/reports)
+	handle /worklog {
+		redir /worklog/ 308
+	}
+	handle /worklog/* {
+		reverse_proxy {$WORKLOG_UPSTREAM} {
+			flush_interval -1
+		}
+	}

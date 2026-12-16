@@ -1,0 +1,21 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Runtime databases, secrets, and local configs
+*.db
+*.db-wal
+*.db-shm
+.env
+worklog.env
+api_token.txt
+config.json
+
+# Generated machine-specific launchd plists
+collector/launchd/*.plist
+
+# Private meeting transcripts / generated meeting notes
+docs/meeting-*.md

@@ -1,0 +1,17 @@
+[Unit]
+Description=Worklog Studio (Daily Work Journal, Reports & AI Rollup)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/worklog-service/app
+EnvironmentFile=%h/worklog-service/worklog.env
+ExecStart=/usr/bin/python3 -m backend.server
+Restart=always
+RestartSec=3
+MemoryMax=256M
+MemorySwapMax=0
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

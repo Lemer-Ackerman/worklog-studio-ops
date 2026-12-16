@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Worklog Studio Cache & Backup Cleanup Timer
+
+[Timer]
+OnCalendar=*-*-* 04:15:00
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

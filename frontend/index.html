@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEMER // WORKLOG · 工作记录台</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #dfe5ee; color: #0f1624; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #080b12; color: #eef3fb; }
+    body { visibility: hidden; }
+    html.css-fallback body { visibility: visible; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('lemer_theme')
+          || localStorage.getItem('portal_theme')
+          || localStorage.getItem('lemer-theme')
+          || localStorage.getItem('worklog_theme')
+          || 'light';
+        var theme = raw === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        if (localStorage.getItem('lemer_static_mode') === '1') {
+          document.documentElement.classList.add('is-static');
+        }
+      } catch (_) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      var p = window.location.pathname || '/';
+      window.__WORKLOG_BASE__ = (p === '/worklog' || p.indexOf('/worklog/') === 0) ? '/worklog' : '';
+    })();
+  </script>
+  <link rel="stylesheet" href="./assets/styles.css?v=20261215a" onerror="document.documentElement.classList.add('css-fallback')" />
+  <noscript>
+    <style>body { visibility: visible !important; }</style>
+  </noscript>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Unified Architectural Chrome: Portal Nav (48px) + Worklog View Strip (42px) -->
+    <header class="chrome-header">
+      <div class="portal-bar">
+        <div class="portal-bar-left">
+          <a href="/" class="portal-brand" title="LEMER // WORKSPACE 主路由">
+            <svg class="portal-diamond" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 21 9 12 22 3 9"/>
+              <polyline points="3 9 12 13 21 9"/>
+              <line x1="12" y1="2" x2="12" y2="22"/>
+            </svg>
+            <span class="portal-brand-name">LEMER <span class="portal-brand-sep">//</span> WORKLOG</span>
+          </a>
+
+          <nav class="portal-links" aria-label="全站导航">
+            <a href="/" class="portal-link">主路由</a>
+            <a href="/worklog/" class="portal-link is-active" aria-current="page">工作记录</a>
+            <a href="/bot/tasks" class="portal-link">任务中心</a>
+            <a href="/bot/reports" class="portal-link">报告台</a>
+            <a href="/zhicang/knowledge" class="portal-link">知藏精选</a>
+            <a href="/learn" class="portal-link">AI 学习</a>
+          </nav>
+        </div>
+
+        <div class="portal-bar-right">
+          <button type="button" id="btn-ops-modal" class="ops-pill" title="同步状态与存储运维">
+            <span class="status-dot" id="ops-status-dot"></span>
+            <span class="ops-pill-text" id="ops-pill-label">同步</span>
+          </button>
+
+          <button type="button" id="btn-theme-toggle" class="theme-pill" title="切换主题 (T)" aria-label="切换外观主题">
+            <svg class="icon-light" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="icon-dark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <a class="theme-pill" href="https://github.com/Lemer-Ackerman" target="_blank" rel="noopener noreferrer" title="GitHub · Lemer-Ackerman" aria-label="GitHub">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+
+          <button type="button" id="btn-shortcuts" class="icon-btn icon-btn-bar" title="快捷键 (?)" aria-label="快捷键">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="worklog-bar">
+        <nav class="topbar-nav" role="tablist" aria-label="工作记录视图">
+          <button type="button" class="nav-tab is-active" data-view="open" role="tab" aria-selected="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>待完成任务</span>
+            <span class="nav-badge nav-badge-open is-clear" id="badge-open-count">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="timeline" role="tab" aria-selected="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h3M8 18h6"/></svg>
+            <span>日报时间轴</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="projects" role="tab" aria-selected="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>项目看板</span>
+            <span class="nav-badge" id="badge-projects-count">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="reports" role="tab" aria-selected="false" title="工作记录报告库">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>报告库</span>
+            <span class="nav-badge" id="badge-reports-count">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="rollup" role="tab" aria-selected="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+            <span>AI 月底总结</span>
+          </button>
+        </nav>
+
+        <div class="worklog-bar-right">
+          <div class="global-search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              type="text"
+              id="global-search-input"
+              class="global-search-input"
+              placeholder="搜索任务、报告..."
+              autocomplete="off"
+            />
+            <kbd class="kbd-hint">/</kbd>
+            <div id="global-search-popover" class="search-popover" hidden></div>
+          </div>
+
+          <button type="button" id="btn-new-task" class="btn btn-primary btn-sm" title="记录新任务 (N)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>记录任务</span>
+            <kbd class="kbd-hint kbd-on-accent">N</kbd>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="main-viewport">
+      <!-- VIEW 0: Open Tasks Command Hub (Default Landing View) -->
+      <section id="view-open" class="view-section is-active" aria-label="待完成任务总控">
+        <div class="open-hero-card" id="open-hero-card">
+          <div class="open-hero-top">
+            <div class="open-hero-title-group">
+              <div class="open-kicker-row">
+                <span class="open-live-dot" id="open-live-dot"></span>
+                <span class="open-kicker">01 // OPEN TASKS</span>
+                <span class="meta-pill" id="open-sync-hint">实时聚合</span>
+              </div>
+              <h1 class="open-hero-title">待完成任务总控</h1>
+            </div>
+            <div class="open-hero-actions">
+              <button type="button" id="btn-open-new-todo" class="btn btn-primary btn-sm">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>新增待办</span>
+              </button>
+              <button type="button" id="btn-open-reconcile" class="btn btn-reconcile btn-sm" title="扫描近期日报并联动闭环已完成的历史任务">
+                <svg class="reconcile-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span class="reconcile-label">智能对账闭环</span>
+              </button>
+              <button type="button" id="btn-open-goto-today" class="btn btn-secondary btn-sm">
+                <span>进入今日日报 →</span>
+              </button>
+            </div>
+          </div>
+          <div id="open-kpi-strip" class="open-kpi-grid"></div>
+        </div>
+
+        <div id="open-toolbar" class="open-toolbar"></div>
+        <div id="open-board-container" class="open-board-container"></div>
+        <div id="open-auto-closed-panel" class="open-auto-closed-wrap" hidden></div>
+      </section>
+
+      <!-- VIEW 1: Daily Timeline & Digest -->
+      <section id="view-timeline" class="view-section" aria-label="日报时间轴">
+        <div class="mobile-sidebar-bar">
+          <button type="button" id="btn-toggle-sidebar" class="btn btn-ghost btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>日历热力图</span>
+          </button>
+          <span class="mobile-date-indicator" id="mobile-date-indicator"></span>
+        </div>
+
+        <div class="timeline-layout">
+          <aside class="timeline-sidebar" id="timeline-sidebar">
+            <div class="panel-card calendar-panel" id="calendar-card"></div>
+            <div class="panel-card monthly-stats-panel" id="monthly-stats-card"></div>
+            <div class="panel-card recent-days-panel" id="recent-days-card"></div>
+          </aside>
+
+          <div class="timeline-main" id="daily-main">
+            <div id="daily-header" class="daily-hero-card"></div>
+            <div id="daily-digest" class="daily-digest-card"></div>
+            <div id="daily-toolbar" class="daily-toolbar"></div>
+            <div id="daily-tasks-container" class="daily-tasks-container"></div>
+            <div id="daily-reports-strip" class="daily-reports-strip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Projects & Categories -->
+      <section id="view-projects" class="view-section" aria-label="项目看板">
+        <div class="section-header-bar">
+          <div class="section-head-left">
+            <span class="section-kicker">03 // PROJECTS</span>
+            <h1 class="section-title">项目看板</h1>
+          </div>
+          <div class="section-actions">
+            <button type="button" id="btn-create-project" class="btn btn-primary btn-sm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>新建项目</span>
+            </button>
+          </div>
+        </div>
+        <div id="projects-grid" class="projects-grid"></div>
+        <div id="project-detail-panel" class="project-detail-panel"></div>
+      </section>
+
+      <!-- VIEW 3: Embedded Reports Vault -->
+      <section id="view-reports" class="view-section" aria-label="工作记录报告库">
+        <div class="reports-filter-bar">
+          <div class="filter-group">
+            <span class="vault-tag">04 // VAULT</span>
+            <select id="reports-filter-project" class="form-select form-select-sm" aria-label="按项目筛选报告">
+              <option value="">全部项目</option>
+            </select>
+            <input type="date" id="reports-filter-from" class="form-input form-input-sm" aria-label="起始日期" />
+            <span class="date-range-sep">–</span>
+            <input type="date" id="reports-filter-to" class="form-input form-input-sm" aria-label="结束日期" />
+            <div class="inline-search-box">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="reports-filter-q" class="form-input form-input-sm" placeholder="筛选标题或正文..." />
+            </div>
+            <button type="button" id="btn-reports-filter-reset" class="btn btn-ghost btn-sm">重置</button>
+          </div>
+          <button type="button" id="btn-new-report" class="btn btn-primary btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>新建 / 上传</span>
+          </button>
+        </div>
+
+        <div class="reports-split-studio">
+          <div class="reports-list-pane" id="reports-list-pane"></div>
+          <div class="reports-viewer-pane" id="reports-viewer-pane"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: AI Month-End Rollup & Export Studio -->
+      <section id="view-rollup" class="view-section" aria-label="AI 月底总结">
+        <div class="section-header-bar">
+          <div class="section-head-left">
+            <span class="section-kicker">05 // ROLLUP STUDIO</span>
+            <h1 class="section-title">AI 月底总结与结构化导出</h1>
+          </div>
+        </div>
+
+        <div class="panel-card rollup-controls-card">
+          <div class="rollup-control-row">
+            <div class="quick-range-group" id="rollup-quick-ranges">
+              <button type="button" class="chip-btn is-active" data-range="this_month">本月</button>
+              <button type="button" class="chip-btn" data-range="last_month">上月</button>
+              <button type="button" class="chip-btn" data-range="last_7">近 7 天</button>
+              <button type="button" class="chip-btn" data-range="last_30">近 30 天</button>
+              <button type="button" class="chip-btn" data-range="today">今天</button>
+            </div>
+            <div class="rollup-date-inputs">
+              <input type="date" id="rollup-from" class="form-input form-input-sm" aria-label="开始日期" />
+              <span class="date-range-sep">→</span>
+              <input type="date" id="rollup-to" class="form-input form-input-sm" aria-label="结束日期" />
+              <select id="rollup-project" class="form-select form-select-sm" aria-label="项目范围">
+                <option value="">全部项目</option>
+              </select>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="rollup-include-reports" checked />
+                <span>含内嵌报告</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="rollup-format-row">
+            <div class="segmented-control" id="rollup-format-tabs">
+              <button type="button" class="seg-btn is-active" data-format="ai_md">AI Markdown</button>
+              <button type="button" class="seg-btn" data-format="human_md">可读汇总</button>
+              <button type="button" class="seg-btn" data-format="json">JSON</button>
+            </div>
+            <div class="rollup-format-actions">
+              <div class="segmented-control segmented-sm" id="rollup-preview-mode">
+                <button type="button" class="seg-btn is-active" data-mode="raw">源码</button>
+                <button type="button" class="seg-btn" data-mode="rendered">渲染</button>
+              </div>
+              <button type="button" id="btn-rollup-refresh" class="btn btn-ghost btn-sm">刷新</button>
+              <button type="button" id="btn-rollup-copy" class="btn btn-secondary btn-sm">复制</button>
+              <button type="button" id="btn-rollup-download" class="btn btn-primary btn-sm">下载</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rollup-workspace-grid">
+          <!-- Left: Structured Export Preview -->
+          <div class="panel-card rollup-export-card">
+            <div class="rollup-card-head">
+              <div>
+                <h2 class="card-title">结构化数据包</h2>
+                <div class="rollup-telemetry" id="rollup-telemetry">加载中...</div>
+              </div>
+            </div>
+            <div class="rollup-preview-body" id="rollup-export-preview"></div>
+          </div>
+
+          <!-- Right: Server AI Synthesis Studio -->
+          <div class="panel-card rollup-ai-card">
+            <div class="rollup-card-head">
+              <h2 class="card-title">AI 阶段总结</h2>
+            </div>
+            <div class="ai-style-bar">
+              <div class="segmented-control" id="ai-style-selector">
+                <button type="button" class="seg-btn is-active" data-style="executive">高管精炼</button>
+                <button type="button" class="seg-btn" data-style="detailed">项目详述</button>
+                <button type="button" class="seg-btn" data-style="okr">OKR 复盘</button>
+              </div>
+              <button type="button" id="btn-ai-generate" class="btn btn-ai btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                <span>一键生成</span>
+              </button>
+            </div>
+            <div id="ai-result-toolbar" class="ai-result-toolbar" hidden></div>
+            <div id="ai-result-body" class="ai-result-body">
+              <div class="empty-state compact">
+                <div class="empty-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                </div>
+                <div class="empty-title">准备就绪</div>
+                <div class="empty-desc">选定范围与风格后生成阶段复盘。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-Over Backdrop -->
+  <div id="drawer-backdrop" class="overlay-backdrop" hidden></div>
+
+  <!-- Slide-Over: Task Create / Edit Drawer -->
+  <aside id="task-drawer" class="slide-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title" id="task-drawer-title">记录工作任务</h2>
+        <p class="drawer-subtitle" id="task-drawer-subtitle">时间段 · 交付物 · 标签</p>
+      </div>
+      <button type="button" class="icon-btn icon-btn-sm" data-close-drawer="task-drawer" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="task-form" class="drawer-body">
+      <input type="hidden" id="tf-id" />
+      <div class="form-row-3">
+        <div class="form-field">
+          <label class="form-label" for="tf-date">日期</label>
+          <input type="date" id="tf-date" class="form-input" required />
+        </div>
+        <div class="form-field">
+          <div class="label-row">
+            <label class="form-label" for="tf-start">开始时间</label>
+            <span class="label-opt-hint" id="tf-start-opt-hint" hidden>可选</span>
+          </div>
+          <input type="time" id="tf-start" class="form-input mono-input" placeholder="可选" />
+        </div>
+        <div class="form-field">
+          <div class="label-row">
+            <label class="form-label" for="tf-end">结束时间</label>
+            <span class="label-opt-hint" id="tf-end-opt-hint" hidden>可选</span>
+          </div>
+          <input type="time" id="tf-end" class="form-input mono-input" placeholder="可选" />
+        </div>
+      </div>
+
+      <div class="time-helper-bar">
+        <span class="duration-pill" id="tf-duration-badge">预计耗时 1h</span>
+        <div class="time-presets">
+          <button type="button" class="micro-pill" data-add-mins="30">+30m</button>
+          <button type="button" class="micro-pill" data-add-mins="60">+1h</button>
+          <button type="button" class="micro-pill" data-add-mins="120">+2h</button>
+          <button type="button" class="micro-pill" data-set-now="1">当前</button>
+          <button type="button" class="micro-pill" id="btn-tf-clear-time" data-clear-time="1" hidden>留空</button>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="tf-title">任务标题 *</label>
+        <input type="text" id="tf-title" class="form-input" placeholder="输入任务标题" required />
+      </div>
+
+      <div class="form-row-3">
+        <div class="form-field">
+          <label class="form-label" for="tf-project">所属项目</label>
+          <select id="tf-project" class="form-select"></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="tf-source">来源</label>
+          <select id="tf-source" class="form-select">
+            <option value="manual">手动记录</option>
+            <option value="codex">Codex</option>
+            <option value="antigravity">反重力</option>
+            <option value="merged">多端融合</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="tf-category">类别</label>
+          <select id="tf-category" class="form-select">
+            <option value="feature">功能开发</option>
+            <option value="optimize">性能优化</option>
+            <option value="bugfix">缺陷修复</option>
+            <option value="ops">部署运维</option>
+            <option value="research">技术调研</option>
+            <option value="report">报告沉淀</option>
+            <option value="misc">杂项事务</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <div class="label-row">
+          <label class="form-label">闭环状态</label>
+          <span class="label-opt-hint" id="tf-status-time-note" hidden>时段可选</span>
+        </div>
+        <div class="segmented-control segmented-full segmented-4" id="tf-status-group">
+          <button type="button" class="seg-btn" data-status="todo"><span class="st-dot st-dot-todo"></span>未开始</button>
+          <button type="button" class="seg-btn" data-status="in_progress"><span class="st-dot st-dot-in_progress"></span>进行中</button>
+          <button type="button" class="seg-btn" data-status="blocked"><span class="st-dot st-dot-blocked"></span>阻塞</button>
+          <button type="button" class="seg-btn is-active" data-status="done"><span class="st-dot st-dot-done"></span>已闭环</button>
+        </div>
+        <input type="hidden" id="tf-status" value="done" />
+      </div>
+
+      <div class="form-field">
+        <div class="label-row">
+          <label class="form-label" for="tf-summary">详细说明 (Markdown)</label>
+          <div class="mini-tab-switch" id="tf-summary-tabs">
+            <button type="button" class="is-active" data-tab="edit">编辑</button>
+            <button type="button" data-tab="preview">预览</button>
+          </div>
+        </div>
+        <textarea id="tf-summary" class="form-textarea" rows="5" placeholder="改动要点、排查记录或决策说明..."></textarea>
+        <div id="tf-summary-preview" class="md-prose inline-md-preview" hidden></div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="tf-outcome">交付成果 / 结论</label>
+        <input type="text" id="tf-outcome" class="form-input" placeholder="结果或卡点说明" />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="tf-tags">标签 (逗号分隔)</label>
+        <input type="text" id="tf-tags" class="form-input" placeholder="前端, 发布器, 线上验证" />
+        <div id="tf-tags-preview" class="tags-preview-row"></div>
+      </div>
+    </form>
+    <div class="drawer-footer">
+      <button type="button" id="btn-tf-delete" class="btn btn-danger-ghost btn-sm" hidden>删除任务</button>
+      <div class="drawer-footer-right">
+        <button type="button" class="btn btn-ghost btn-sm" data-close-drawer="task-drawer">取消</button>
+        <button type="submit" form="task-form" id="btn-tf-submit" class="btn btn-primary btn-sm">保存任务</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Slide-Over: Report Reader / Editor Drawer -->
+  <aside id="report-drawer" class="slide-drawer slide-drawer-wide" aria-hidden="true">
+    <div class="drawer-header" id="report-drawer-header"></div>
+    <div class="drawer-body drawer-body-flush" id="report-drawer-body"></div>
+  </aside>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="overlay-backdrop modal-backdrop" hidden></div>
+
+  <!-- Modal: Edit Daily Digest -->
+  <div id="modal-day-edit" class="modal-dialog" role="dialog" aria-modal="true" hidden>
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">编辑日报摘要</h3>
+        <p class="modal-subtitle" id="mde-date-label"></p>
+      </div>
+      <button type="button" class="icon-btn icon-btn-sm" data-close-modal="modal-day-edit" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="day-edit-form" class="modal-body">
+      <div class="form-field">
+        <label class="form-label" for="mde-title">日报标题 (可选)</label>
+        <input type="text" id="mde-title" class="form-input" placeholder="输入当日标题" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="mde-overview">当日总览</label>
+        <textarea id="mde-overview" class="form-textarea" rows="3" placeholder="概括当日核心推进..."></textarea>
+      </div>
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="mde-highlights">关键闭环 (每行一条)</label>
+          <textarea id="mde-highlights" class="form-textarea" rows="4" placeholder="每行一条闭环成果..."></textarea>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="mde-blockers">未闭环 / 待跟进 (每行一条)</label>
+          <textarea id="mde-blockers" class="form-textarea" rows="4" placeholder="每行一条遗留或阻塞项..."></textarea>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="mde-ai-md">完整复盘正文 (Markdown，可选)</label>
+        <textarea id="mde-ai-md" class="form-textarea mono-textarea" rows="5" placeholder="Markdown 正文..."></textarea>
+      </div>
+    </form>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-day-edit">取消</button>
+      <button type="submit" form="day-edit-form" class="btn btn-primary btn-sm">保存日报</button>
+    </div>
+  </div>
+
+  <!-- Modal: Delete Day Confirmation -->
+  <div id="modal-day-delete" class="modal-dialog modal-sm" role="dialog" aria-modal="true" hidden>
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">删除日报确认</h3>
+        <p class="modal-subtitle" id="mdd-date-label"></p>
+      </div>
+      <button type="button" class="icon-btn icon-btn-sm" data-close-modal="modal-day-delete" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-lead" id="mdd-stats-desc"></p>
+      <div class="radio-cards">
+        <label class="radio-card">
+          <input type="radio" name="day-delete-mode" value="0" checked />
+          <div class="radio-card-body">
+            <div class="radio-card-title">仅删除日报摘要</div>
+            <div class="radio-card-desc">保留当日任务与关联报告。</div>
+          </div>
+        </label>
+        <label class="radio-card is-danger">
+          <input type="radio" name="day-delete-mode" value="1" />
+          <div class="radio-card-body">
+            <div class="radio-card-title">彻底清空当日</div>
+            <div class="radio-card-desc">删除摘要及当日全部任务与报告。</div>
+          </div>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-day-delete">取消</button>
+      <button type="button" id="btn-confirm-day-delete" class="btn btn-danger btn-sm">确认删除</button>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Day Export -->
+  <div id="modal-day-export" class="modal-dialog modal-lg" role="dialog" aria-modal="true" hidden>
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">导出当日记录</h3>
+        <p class="modal-subtitle" id="mdex-date-label"></p>
+      </div>
+      <button type="button" class="icon-btn icon-btn-sm" data-close-modal="modal-day-export" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="day-export-bar">
+        <div class="segmented-control segmented-sm" id="mdex-format-tabs">
+          <button type="button" class="seg-btn is-active" data-format="human_md">可读日报</button>
+          <button type="button" class="seg-btn" data-format="ai_md">AI 结构化</button>
+          <button type="button" class="seg-btn" data-format="json">JSON</button>
+        </div>
+        <div class="day-export-actions">
+          <button type="button" id="btn-mdex-copy" class="btn btn-secondary btn-sm">复制</button>
+          <button type="button" id="btn-mdex-download" class="btn btn-primary btn-sm">下载</button>
+          <button type="button" id="btn-mdex-open-studio" class="btn btn-ghost btn-sm">在工坊打开 ↗</button>
+        </div>
+      </div>
+      <pre id="mdex-preview" class="code-export-preview">加载中...</pre>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Project -->
+  <div id="modal-project" class="modal-dialog" role="dialog" aria-modal="true" hidden>
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="mp-modal-title">新建项目</h3>
+      </div>
+      <button type="button" class="icon-btn icon-btn-sm" data-close-modal="modal-project" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="project-form" class="modal-body">
+      <input type="hidden" id="mp-id" />
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="mp-name">项目名称 *</label>
+          <input type="text" id="mp-name" class="form-input" placeholder="输入项目名称" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="mp-sort">排序权重</label>
+          <input type="number" id="mp-sort" class="form-input mono-input" value="50" min="0" max="999" />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="mp-desc">项目简介</label>
+        <input type="text" id="mp-desc" class="form-input" placeholder="覆盖的产品、仓库或业务范围" />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">标识符号</label>
+        <div class="icon-picker-row">
+          <input type="text" id="mp-icon" class="form-input mono-input icon-text-input" value="◆" maxlength="4" />
+          <div class="emoji-grid" id="mp-emoji-grid"></div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label">标识色</label>
+        <div class="color-picker-row">
+          <input type="color" id="mp-color-native" class="color-native-input" value="#2c5be0" />
+          <input type="text" id="mp-color" class="form-input mono-input color-hex-input" value="#2c5be0" pattern="^#[0-9a-fA-F]{6}$" />
+          <div class="color-swatches" id="mp-color-swatches"></div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="mp-keywords">自动归类关键词 (逗号分隔)</label>
+        <textarea id="mp-keywords" class="form-textarea" rows="2" placeholder="growth, 埋点, abtest"></textarea>
+      </div>
+    </form>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-project">取消</button>
+      <button type="submit" form="project-form" class="btn btn-primary btn-sm">保存项目</button>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Upload / Edit Report Metadata -->
+  <div id="modal-report-create" class="modal-dialog modal-lg" role="dialog" aria-modal="true" hidden>
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="mr-modal-title">新建 / 上传报告</h3>
+      </div>
+      <button type="button" class="icon-btn icon-btn-sm" data-close-modal="modal-report-create" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="report-create-form" class="modal-body">
+      <input type="hidden" id="mr-id" />
+      <div class="upload-dropzone" id="mr-dropzone">
+        <input type="file" id="mr-file-input" accept=".md,.markdown,.html,.htm,.txt" hidden />
+        <div class="dropzone-content">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <div>
+            <strong>点击或拖拽导入本地文件</strong>
+            <span>.md / .html / .txt</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label" for="mr-title">报告标题 *</label>
+          <input type="text" id="mr-title" class="form-input" placeholder="输入报告标题" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="mr-date">归属日期 *</label>
+          <input type="date" id="mr-date" class="form-input" required />
+        </div>
+      </div>
+
+      <div class="form-row-3">
+        <div class="form-field">
+          <label class="form-label" for="mr-project">所属项目</label>
+          <select id="mr-project" class="form-select"></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="mr-format">文档格式</label>
+          <select id="mr-format" class="form-select">
+            <option value="markdown">Markdown (.md)</option>
+            <option value="html">HTML (.html)</option>
+            <option value="text">纯文本 (.txt)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="mr-task">关联任务 (可选)</label>
+          <select id="mr-task" class="form-select">
+            <option value="">不关联</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-field" id="mr-content-field">
+        <label class="form-label" for="mr-content">报告正文 *</label>
+        <textarea id="mr-content" class="form-textarea mono-textarea" rows="10" placeholder="输入或粘贴 Markdown / HTML / 纯文本内容..."></textarea>
+      </div>
+    </form>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-report-create">取消</button>
+      <button type="submit" form="report-create-form" id="btn-mr-submit" class="btn btn-primary btn-sm">保存报告</button>
+    </div>
+  </div>
+
+  <!-- Modal: Sync & Cache Operations -->
+  <div id="modal-ops" class="modal-dialog modal-lg" role="dialog" aria-modal="true" hidden>
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">同步记录与存储运维</h3>
+      </div>
+      <button type="button" class="icon-btn icon-btn-sm" data-close-modal="modal-ops" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="ops-modal-body">
+      <div class="skeleton-block"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="btn-ops-refresh" class="btn btn-ghost btn-sm">刷新</button>
+      <button type="button" id="btn-ops-cleanup" class="btn btn-secondary btn-sm">清理缓存与备份</button>
+      <button type="button" class="btn btn-primary btn-sm" data-close-modal="modal-ops">完成</button>
+    </div>
+  </div>
+
+  <!-- Modal: Generic Confirmation -->
+  <div id="modal-confirm" class="modal-dialog modal-sm" role="dialog" aria-modal="true" hidden>
+    <div class="modal-header">
+      <h3 class="modal-title" id="mc-title">确认操作</h3>
+      <button type="button" class="icon-btn icon-btn-sm" data-close-modal="modal-confirm" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-lead" id="mc-message"></p>
+      <label class="checkbox-inline confirm-extra-check" id="mc-extra-wrap" hidden>
+        <input type="checkbox" id="mc-extra-checkbox" />
+        <span id="mc-extra-label"></span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-confirm">取消</button>
+      <button type="button" id="btn-mc-confirm" class="btn btn-danger btn-sm">确认</button>
+    </div>
+  </div>
+
+  <!-- Modal: Keyboard Shortcuts -->
+  <div id="modal-shortcuts" class="modal-dialog modal-sm" role="dialog" aria-modal="true" hidden>
+    <div class="modal-header">
+      <h3 class="modal-title">快捷键</h3>
+      <button type="button" class="icon-btn icon-btn-sm" data-close-modal="modal-shortcuts" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><span>新建任务</span><kbd>N</kbd></div>
+        <div class="shortcut-row"><span>全局搜索</span><kbd>/</kbd></div>
+        <div class="shortcut-row"><span>前一天 / 后一天</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+        <div class="shortcut-row"><span>待完成任务</span><kbd>1</kbd></div>
+        <div class="shortcut-row"><span>日报时间轴</span><kbd>2</kbd></div>
+        <div class="shortcut-row"><span>项目看板</span><kbd>3</kbd></div>
+        <div class="shortcut-row"><span>报告库</span><kbd>4</kbd></div>
+        <div class="shortcut-row"><span>AI 月底总结</span><kbd>5</kbd></div>
+        <div class="shortcut-row"><span>切换深浅主题</span><kbd>T</kbd></div>
+        <div class="shortcut-row"><span>快捷键</span><kbd>?</kbd></div>
+        <div class="shortcut-row"><span>关闭抽屉 / 弹窗</span><kbd>Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="./assets/markdown.js?v=20261215a" defer></script>
+  <script src="./assets/app.js?v=20261215a" defer></script>
+</body>
+</html>
